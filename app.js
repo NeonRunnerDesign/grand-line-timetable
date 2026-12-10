@@ -6,6 +6,9 @@
   'use strict';
 
   const STORAGE_KEY = 'finley_grand_line_timetable_v1';
+  const PIN_UNLOCK_KEY = 'finley_grand_line_unlocked_v1';
+  const PIN_CUSTOM_KEY = 'finley_grand_line_pin_v1';
+  const DEFAULT_PIN = '7184'; // 7IBA
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const BREAK_LETTERS = ['B', 'R', 'E', 'A', 'K'];
 
@@ -154,6 +157,19 @@
   const cancelResetBtn = document.getElementById('cancelResetBtn');
   const confirmResetBtn = document.getElementById('confirmResetBtn');
   const toastEl = document.getElementById('toast');
+
+  // PIN Lock DOM
+  const pinLockOverlay = document.getElementById('pinLockOverlay');
+  const pinDots = Array.from(document.querySelectorAll('#pinDots .pin-dot'));
+  const pinDotsContainer = document.getElementById('pinDots');
+  const pinErrorMsg = document.getElementById('pinErrorMsg');
+  const pinDigitBtns = Array.from(document.querySelectorAll('[data-pin-digit]'));
+  const pinClearBtn = document.getElementById('pinClearBtn');
+  const pinBackBtn = document.getElementById('pinBackBtn');
+  const pinRememberCheckbox = document.getElementById('pinRememberCheckbox');
+  const changePinBtn = document.getElementById('changePinBtn');
+  const lockNowBtn = document.getElementById('lockNowBtn');
+  let enteredPin = '';
 
   /* ------------------------------------------------------------------------
      State Persistence
@@ -890,6 +906,48 @@
     resetTimetableBtn.addEventListener('click', () => {
       confirmModalOverlay.classList.remove('hidden');
     });
+
+    // PIN Lock Controls
+    pinDigitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => handlePinDigit(btn.getAttribute('data-pin-digit')));
+    });
+    pinClearBtn.addEventListener('click', clearPinEntry);
+    pinBackBtn.addEventListener('click', () => {
+      if (enteredPin.length > 0) {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+      }
+    });
+    lockNowBtn.addEventListener('click', () => {
+      localStorage.removeItem(PIN_UNLOCK_KEY);
+      sessionStorage.removeItem(PIN_UNLOCK_KEY);
+      closeSettingsModal();
+      showPinLock();
+    });
+    changePinBtn.addEventListener('click', () => {
+      const next = prompt('Enter a new 4-digit PIN for this device:');
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!/^\d{4}$/.test(trimmed)) {
+        showToast('PIN must be exactly 4 digits.');
+        return;
+      }
+      localStorage.setItem(PIN_CUSTOM_KEY, trimmed);
+      showToast('PIN updated on this device!');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!pinLockOverlay.classList.contains('hidden')) {
+        if (/^\d$/.test(e.key)) {
+          handlePinDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          enteredPin = enteredPin.slice(0, -1);
+          updatePinDots();
+        } else if (e.key === 'Escape') {
+          clearPinEntry();
+        }
+      }
+    });
     cancelResetBtn.addEventListener('click', () => {
       confirmModalOverlay.classList.add('hidden');
     });
@@ -914,6 +972,76 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     Secret PIN Lock Screen
+     ------------------------------------------------------------------------ */
+
+  function getActivePin() {
+    return localStorage.getItem(PIN_CUSTOM_KEY) || DEFAULT_PIN;
+  }
+
+  function isUnlocked() {
+    return (
+      localStorage.getItem(PIN_UNLOCK_KEY) === '1' ||
+      sessionStorage.getItem(PIN_UNLOCK_KEY) === '1'
+    );
+  }
+
+  function showPinLock() {
+    enteredPin = '';
+    pinErrorMsg.textContent = '';
+    updatePinDots();
+    document.body.classList.add('is-locked');
+    pinLockOverlay.classList.remove('hidden');
+  }
+
+  function hidePinLock() {
+    document.body.classList.remove('is-locked');
+    pinLockOverlay.classList.add('hidden');
+  }
+
+  function clearPinEntry() {
+    enteredPin = '';
+    pinErrorMsg.textContent = '';
+    updatePinDots();
+  }
+
+  function updatePinDots() {
+    pinDots.forEach((dot, idx) => {
+      dot.classList.toggle('filled', idx < enteredPin.length);
+    });
+  }
+
+  function handlePinDigit(digit) {
+    if (enteredPin.length >= 4) return;
+    enteredPin += digit;
+    pinErrorMsg.textContent = '';
+    updatePinDots();
+
+    if (enteredPin.length === 4) {
+      if (enteredPin === getActivePin()) {
+        if (pinRememberCheckbox.checked) {
+          localStorage.setItem(PIN_UNLOCK_KEY, '1');
+        } else {
+          sessionStorage.setItem(PIN_UNLOCK_KEY, '1');
+        }
+        setTimeout(() => {
+          hidePinLock();
+          showToast('Welcome aboard, Finley!');
+        }, 120);
+      } else {
+        pinErrorMsg.textContent = 'Wrong PIN! Try again.';
+        pinDotsContainer.classList.remove('shake');
+        void pinDotsContainer.offsetWidth;
+        pinDotsContainer.classList.add('shake');
+        setTimeout(() => {
+          enteredPin = '';
+          updatePinDots();
+        }, 380);
+      }
+    }
+  }
+
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch((err) => {
@@ -928,4 +1056,7 @@
   updateLiveBanner();
   setInterval(updateLiveBanner, 1000);
   registerServiceWorker();
+  if (!isUnlocked()) {
+    showPinLock();
+  }
 })();

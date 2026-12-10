@@ -1280,6 +1280,166 @@ body {
 }
 
 /* ==========================================================================
+   One Piece Secret PIN Lock Screen
+   ========================================================================== */
+
+body.is-locked .app-shell {
+  filter: blur(10px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.pin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: radial-gradient(circle at 50% 30%, rgba(19, 59, 110, 0.94) 0%, rgba(11, 37, 69, 0.98) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 360px;
+  background: linear-gradient(180deg, #faf0d2 0%, #efdc9f 100%);
+  border: 4px solid var(--wood-dark);
+  border-radius: 18px;
+  padding: 24px 22px 20px;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 3px var(--parchment-light),
+    inset 0 0 0 5px var(--wood-mid),
+    0 24px 56px rgba(0, 0, 0, 0.55);
+}
+
+.pin-crest {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.pin-eyebrow {
+  display: block;
+  font-family: var(--font-wanted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--crimson);
+}
+
+.pin-title {
+  margin: 4px 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 400;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+.pin-subtitle {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid var(--navy);
+  background: #fffdf5;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.pin-dot.filled {
+  background: var(--crimson);
+  border-color: var(--crimson-dark);
+  transform: scale(1.12);
+}
+
+.pin-dots.shake {
+  animation: pinShake 0.35s ease;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.pin-error {
+  min-height: 20px;
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--crimson);
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pin-key {
+  font-family: var(--font-body);
+  font-size: 1.35rem;
+  font-weight: 900;
+  padding: 13px 0;
+  border-radius: 12px;
+  border: 2px solid var(--wood-mid);
+  background: #fffdf6;
+  color: var(--navy);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--wood-light);
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.pin-key:hover {
+  background: #fff5d6;
+}
+
+.pin-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood-light);
+}
+
+.pin-key-action {
+  font-size: 0.9rem;
+  background: var(--parchment-dark);
+  color: var(--wood-dark);
+}
+
+.pin-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.pin-remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--crimson);
+}
+
+/* ==========================================================================
    Responsive Breakpoints (Mobile Day-View vs Desktop Week-View)
    ========================================================================== */
 

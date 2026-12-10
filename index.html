@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0b2545" />
   <meta name="description" content="Finley's Grand Line Timetable (7IBA) — One Piece themed interactive school timetable." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -286,6 +287,17 @@
           </div>
         </div>
 
+        <div class="setting-card">
+          <div class="setting-info">
+            <strong>Logbook PIN Lock</strong>
+            <span>Lock the timetable now or change the 4-digit PIN on this device.</span>
+          </div>
+          <div class="setting-btn-row">
+            <button id="changePinBtn" class="btn btn-parchment" type="button">Change PIN</button>
+            <button id="lockNowBtn" class="btn btn-navy-solid" type="button">Lock Now</button>
+          </div>
+        </div>
+
         <div class="setting-card setting-card-danger">
           <div class="setting-info">
             <strong>Reset to Original Timetable</strong>
@@ -311,6 +323,57 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ONE PIECE SECRET PIN LOCK SCREEN -->
+  <div id="pinLockOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pinLockTitle">
+    <div class="pin-card">
+      <div class="pin-crest" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="68" height="68" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="56" fill="#0b2545" stroke="#ffb703" stroke-width="4" stroke-dasharray="6 3"/>
+          <circle cx="60" cy="60" r="48" fill="#133b6e" stroke="#f4e8c1" stroke-width="1.5"/>
+          <circle cx="60" cy="65" r="19" fill="#ffffff" stroke="#0b2545" stroke-width="3"/>
+          <rect x="49" y="79" width="22" height="11" rx="4" fill="#ffffff" stroke="#0b2545" stroke-width="3"/>
+          <circle cx="52" cy="64" r="4.5" fill="#0b2545"/>
+          <circle cx="68" cy="64" r="4.5" fill="#0b2545"/>
+          <ellipse cx="60" cy="50" rx="34" ry="8.5" fill="#ffb703" stroke="#0b2545" stroke-width="2.8"/>
+          <path d="M38 49 C38 30, 82 30, 82 49 Z" fill="#ffb703" stroke="#0b2545" stroke-width="2.8"/>
+          <path d="M39 46 Q60 52 81 46 L82 51 Q60 57 38 51 Z" fill="#c1121f" stroke="#0b2545" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <span class="pin-eyebrow">GRAND LINE LOGBOOK</span>
+      <h2 id="pinLockTitle" class="pin-title">Crew Passcode Required</h2>
+      <p class="pin-subtitle">Enter the 4-digit secret PIN to unlock Finley's timetable.</p>
+
+      <div class="pin-dots" id="pinDots" aria-hidden="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <p id="pinErrorMsg" class="pin-error" role="alert"></p>
+
+      <div class="pin-keypad" role="group" aria-label="PIN keypad">
+        <button type="button" class="pin-key" data-pin-digit="1">1</button>
+        <button type="button" class="pin-key" data-pin-digit="2">2</button>
+        <button type="button" class="pin-key" data-pin-digit="3">3</button>
+        <button type="button" class="pin-key" data-pin-digit="4">4</button>
+        <button type="button" class="pin-key" data-pin-digit="5">5</button>
+        <button type="button" class="pin-key" data-pin-digit="6">6</button>
+        <button type="button" class="pin-key" data-pin-digit="7">7</button>
+        <button type="button" class="pin-key" data-pin-digit="8">8</button>
+        <button type="button" class="pin-key" data-pin-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-action" id="pinClearBtn">Clear</button>
+        <button type="button" class="pin-key" data-pin-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-action" id="pinBackBtn" aria-label="Backspace">&#9003;</button>
+      </div>
+
+      <label class="pin-remember">
+        <input type="checkbox" id="pinRememberCheckbox" checked />
+        <span>Keep unlocked on this device</span>
+      </label>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
