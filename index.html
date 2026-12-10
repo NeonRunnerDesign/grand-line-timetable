@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2545" />
+  <meta name="description" content="Finley's Grand Line Timetable (7IBA) — One Piece themed interactive school timetable." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Finley's Grand Line Timetable (7IBA)</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+
+  <!-- Google Fonts: Pirata One, Cinzel & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&family=Pirata+One&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nautical Parchment Background Watermarks -->
+  <div class="parchment-bg" aria-hidden="true">
+    <svg class="compass-watermark" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="120" cy="120" r="108" stroke="#8b5a2b" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <circle cx="120" cy="120" r="88" stroke="#8b5a2b" stroke-width="1"/>
+      <polygon points="120,12 132,108 120,120 108,108" fill="#8b5a2b" opacity="0.5"/>
+      <polygon points="120,228 132,132 120,120 108,132" fill="#8b5a2b" opacity="0.25"/>
+      <polygon points="228,120 132,132 120,120 132,108" fill="#8b5a2b" opacity="0.5"/>
+      <polygon points="12,120 108,132 120,120 108,108" fill="#8b5a2b" opacity="0.25"/>
+      <polygon points="196,44 134,114 120,120 126,106" fill="#8b5a2b" opacity="0.3"/>
+      <polygon points="44,196 106,126 120,120 114,134" fill="#8b5a2b" opacity="0.2"/>
+      <polygon points="196,196 126,134 120,120 134,126" fill="#8b5a2b" opacity="0.3"/>
+      <polygon points="44,44 114,106 120,120 106,114" fill="#8b5a2b" opacity="0.2"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Nautical Header -->
+    <header class="grand-header">
+      <div class="header-rope-trim" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <!-- Custom SVG Straw Hat Jolly Roger -->
+          <div class="jolly-roger-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="56" fill="#0b2545" stroke="#ffb703" stroke-width="3.5" stroke-dasharray="6 3"/>
+              <circle cx="60" cy="60" r="49" fill="#133b6e" stroke="#f4e8c1" stroke-width="1.5"/>
+              <!-- Crossbones -->
+              <g stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round">
+                <line x1="30" y1="36" x2="90" y2="92"/>
+                <line x1="90" y1="36" x2="30" y2="92"/>
+              </g>
+              <g fill="#f8fafc">
+                <circle cx="28" cy="34" r="4.5"/>
+                <circle cx="34" cy="29" r="4.5"/>
+                <circle cx="92" cy="34" r="4.5"/>
+                <circle cx="86" cy="29" r="4.5"/>
+                <circle cx="28" cy="94" r="4.5"/>
+                <circle cx="34" cy="98" r="4.5"/>
+                <circle cx="92" cy="94" r="4.5"/>
+                <circle cx="86" cy="98" r="4.5"/>
+              </g>
+              <!-- Skull -->
+              <circle cx="60" cy="65" r="20" fill="#ffffff" stroke="#0b2545" stroke-width="3"/>
+              <rect x="49" y="79" width="22" height="12" rx="4" fill="#ffffff" stroke="#0b2545" stroke-width="3"/>
+              <line x1="56" y1="80" x2="56" y2="90" stroke="#0b2545" stroke-width="2.2"/>
+              <line x1="64" y1="80" x2="64" y2="90" stroke="#0b2545" stroke-width="2.2"/>
+              <circle cx="52" cy="64" r="4.8" fill="#0b2545"/>
+              <circle cx="68" cy="64" r="4.8" fill="#0b2545"/>
+              <polygon points="60,69 57,74 63,74" fill="#0b2545"/>
+              <!-- Straw Hat -->
+              <ellipse cx="60" cy="50" rx="34" ry="8.5" fill="#ffb703" stroke="#0b2545" stroke-width="2.8"/>
+              <path d="M38 49 C38 30, 82 30, 82 49 Z" fill="#ffb703" stroke="#0b2545" stroke-width="2.8"/>
+              <path d="M39 46 Q60 52 81 46 L82 51 Q60 57 38 51 Z" fill="#c1121f" stroke="#0b2545" stroke-width="1.8"/>
+            </svg>
+          </div>
+
+          <div class="title-block">
+            <span class="logbook-eyebrow">GRAND LINE LOGBOOK &bull; STRAW HAT EDITION</span>
+            <h1>Finley's Grand Line Timetable <span class="form-pill">7IBA</span></h1>
+          </div>
+        </div>
+
+        <!-- Header Action Controls -->
+        <div class="header-actions">
+          <button id="swapModeBtn" class="btn btn-gold" type="button" aria-pressed="false" title="Swap any two lessons">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span id="swapBtnLabel">Swap Lessons</span>
+          </button>
+
+          <button id="settingsBtn" class="btn btn-navy-outline" type="button" title="Logbook settings, backup, and after-school slots">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Log Pose Status & Countdown Banner -->
+    <section class="log-pose-banner" aria-live="polite">
+      <div class="log-pose-left">
+        <div class="log-pose-icon" aria-hidden="true">
+          <!-- Custom SVG Log Pose Compass -->
+          <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="25" width="56" height="14" rx="4" fill="#8b5a2b" stroke="#0b2545" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="22" fill="#e0f2fe" stroke="#ffb703" stroke-width="4"/>
+            <circle cx="32" cy="32" r="18" fill="none" stroke="#0b2545" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <g class="log-pose-needle">
+              <polygon points="32,14 36,32 32,35 28,32" fill="#c1121f"/>
+              <polygon points="32,50 36,32 32,29 28,32" fill="#0b2545"/>
+            </g>
+            <circle cx="32" cy="32" r="3.5" fill="#ffb703" stroke="#0b2545" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="log-pose-status">
+          <div class="status-row">
+            <span id="liveStatusPill" class="live-pill">LOG POSE LOCKING...</span>
+            <span id="ukClockText" class="uk-clock">--:--:-- UK</span>
+          </div>
+          <p id="liveHeadline" class="live-headline">Checking current course...</p>
+          <p id="liveSubline" class="live-subline">Up next details loading</p>
+        </div>
+      </div>
+
+      <div class="log-pose-countdown">
+        <span id="countdownLabel" class="countdown-label">NEXT BELL IN</span>
+        <div id="countdownTimer" class="countdown-digits">--:--</div>
+      </div>
+    </section>
+
+    <!-- Swap Mode Instruction Banner (hidden by default) -->
+    <div id="swapBanner" class="swap-banner hidden" role="status">
+      <div class="swap-banner-text">
+        <strong>⚓ Swap Mode Active:</strong>
+        <span id="swapInstruction">Tap or click the first lesson you want to move (or drag &amp; drop on desktop).</span>
+      </div>
+      <button id="cancelSwapBtn" class="btn btn-crimson-sm" type="button">Done</button>
+    </div>
+
+    <!-- Mobile Day Tabs (visible on narrow screens) -->
+    <nav class="mobile-day-tabs" aria-label="Select school day">
+      <button class="day-tab" data-day="Monday" type="button">Mon</button>
+      <button class="day-tab" data-day="Tuesday" type="button">Tue</button>
+      <button class="day-tab" data-day="Wednesday" type="button">Wed</button>
+      <button class="day-tab" data-day="Thursday" type="button">Thu</button>
+      <button class="day-tab" data-day="Friday" type="button">Fri</button>
+    </nav>
+
+    <!-- Main Timetable Container -->
+    <main class="timetable-frame">
+      <!-- Desktop / Tablet 5-Day Grid -->
+      <div class="desktop-grid-wrap">
+        <table class="timetable-grid" id="desktopTimetable" aria-label="Weekly school timetable">
+          <thead>
+            <tr>
+              <th class="time-col-header">Time</th>
+              <th data-day-header="Monday"><span class="day-name">Monday</span></th>
+              <th data-day-header="Tuesday"><span class="day-name">Tuesday</span></th>
+              <th data-day-header="Wednesday"><span class="day-name">Wednesday</span></th>
+              <th data-day-header="Thursday"><span class="day-name">Thursday</span></th>
+              <th data-day-header="Friday"><span class="day-name">Friday</span></th>
+            </tr>
+          </thead>
+          <tbody id="desktopTimetableBody">
+            <!-- Rendered by app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Single-Day List View -->
+      <div class="mobile-day-list" id="mobileTimetableBody" aria-label="Daily school timetable">
+        <!-- Rendered by app.js -->
+      </div>
+    </main>
+
+    <!-- Crew Color Legend & Footer -->
+    <footer class="logbook-footer">
+      <div class="crew-legend" id="crewLegend" aria-label="Subject crew color key">
+        <!-- Populated by app.js -->
+      </div>
+      <p class="footer-tip">
+        Tap any lesson to edit details or add equipment notes &bull; Drag &amp; drop on desktop or use <strong>Swap Lessons</strong> &bull; All changes auto-save to this device.
+      </p>
+    </footer>
+  </div>
+
+  <!-- WANTED POSTER LESSON EDIT MODAL -->
+  <div id="editModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wantedModalTitle">
+    <div class="wanted-modal">
+      <button id="closeEditModal" class="modal-close-btn" type="button" aria-label="Close modal">&times;</button>
+
+      <div class="wanted-header">
+        <div class="wanted-title" id="wantedModalTitle">WANTED</div>
+        <div class="wanted-subtitle" id="editSlotMeta">MONDAY &bull; 08:55 – 09:50 &bull; PERIOD 1</div>
+      </div>
+
+      <form id="editLessonForm" class="wanted-form">
+        <input type="hidden" id="editDay" />
+        <input type="hidden" id="editSlotId" />
+
+        <div class="form-group">
+          <label for="inputSubject">Subject Name</label>
+          <input id="inputSubject" type="text" placeholder="e.g., Maths, Science, Free Slot" maxlength="60" />
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="inputRoom">Room Code</label>
+            <input id="inputRoom" type="text" placeholder="e.g., C025" maxlength="16" />
+          </div>
+          <div class="form-group">
+            <label for="inputClass">Class Code</label>
+            <input id="inputClass" type="text" placeholder="e.g., 7x/Ma1" maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label for="inputTeacher">Teacher</label>
+            <input id="inputTeacher" type="text" placeholder="e.g., MJA" maxlength="12" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Straw Hat Crew Color Tag</label>
+          <div id="colorSwatchPicker" class="swatch-grid" role="radiogroup" aria-label="Lesson color badge">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputNote">Equipment / Homework Note</label>
+          <textarea id="inputNote" rows="2" placeholder="e.g., Bring PE kit, Calculator needed, Science lab coat..." maxlength="160"></textarea>
+        </div>
+
+        <div class="wanted-actions">
+          <button id="clearLessonBtn" class="btn btn-ghost-danger" type="button">Clear Slot</button>
+          <div class="wanted-actions-right">
+            <button id="cancelEditBtn" class="btn btn-parchment" type="button">Cancel</button>
+            <button class="btn btn-crimson" type="submit">Save to Logbook</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS & BACKUP MODAL -->
+  <div id="settingsModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal">
+      <button id="closeSettingsModal" class="modal-close-btn" type="button" aria-label="Close settings">&times;</button>
+
+      <div class="settings-header">
+        <h2 id="settingsModalTitle">Logbook Settings &amp; Backup</h2>
+        <p>Customise your Grand Line Timetable or back up your schedule.</p>
+      </div>
+
+      <div class="settings-body">
+        <div class="setting-card">
+          <div class="setting-info">
+            <strong>Show After-School Slots</strong>
+            <span>Include 14:45 – 15:40 (Period 6 / Clubs) and 15:40 – 15:45 (Afternoon Reg)</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleAfterSchool" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <strong>Backup &amp; Transfer (JSON)</strong>
+            <span>Export Finley's timetable to a file or import one from another device.</span>
+          </div>
+          <div class="setting-btn-row">
+            <button id="exportJsonBtn" class="btn btn-navy-solid" type="button">Export JSON</button>
+            <button id="importJsonBtn" class="btn btn-gold" type="button">Import JSON</button>
+            <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="setting-card setting-card-danger">
+          <div class="setting-info">
+            <strong>Reset to Original Timetable</strong>
+            <span>Restore all 7IBA default lessons and clear custom notes.</span>
+          </div>
+          <button id="resetTimetableBtn" class="btn btn-crimson" type="button">Reset Original</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (for Reset) -->
+  <div id="confirmModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal">
+      <h3 id="confirmTitle">Reset to Original 7IBA Timetable?</h3>
+      <p>This will erase all custom edits, swapped lessons, and equipment notes, restoring Finley's original 7IBA timetable.</p>
+      <div class="confirm-actions">
+        <button id="cancelResetBtn" class="btn btn-parchment" type="button">Keep My Edits</button>
+        <button id="confirmResetBtn" class="btn btn-crimson" type="button">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
