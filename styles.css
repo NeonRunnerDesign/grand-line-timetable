@@ -100,7 +100,10 @@ body {
   z-index: 1;
   max-width: 1260px;
   margin: 0 auto;
-  padding: 16px 16px 40px;
+  padding: calc(16px + env(safe-area-inset-top, 0px))
+           calc(16px + env(safe-area-inset-right, 0px))
+           calc(40px + env(safe-area-inset-bottom, 0px))
+           calc(16px + env(safe-area-inset-left, 0px));
 }
 
 .grand-header {
@@ -1445,7 +1448,10 @@ body.is-locked .app-shell {
 
 @media (max-width: 860px) {
   .app-shell {
-    padding: 10px 10px 32px;
+    padding: calc(12px + env(safe-area-inset-top, 0px))
+             calc(10px + env(safe-area-inset-right, 0px))
+             calc(32px + env(safe-area-inset-bottom, 0px))
+             calc(10px + env(safe-area-inset-left, 0px));
   }
 
   .header-inner {
