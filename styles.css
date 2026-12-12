@@ -1043,6 +1043,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .form-group label {
@@ -1051,10 +1052,15 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .form-group input,
 .form-group textarea {
+  width: 100%;
+  min-width: 0;
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 700;
@@ -1075,7 +1081,7 @@ body {
 
 .form-row-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1498,8 +1504,17 @@ body.is-locked .app-shell {
   }
 
   .form-row-3 {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .form-row-3 input {
+    padding: 9px 8px;
+    font-size: 0.9rem;
+  }
+
+  .form-row-3 label {
+    font-size: 0.7rem;
   }
 
   .wanted-modal {
