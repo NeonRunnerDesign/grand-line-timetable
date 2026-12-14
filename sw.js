@@ -1,10 +1,13 @@
-const CACHE_NAME = 'grand-line-timetable-v7';
+const CACHE_NAME = 'grand-line-timetable-v9';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './icons/icon-192.svg',
   './icons/icon-512.svg'
 ];
