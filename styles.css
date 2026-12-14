@@ -710,6 +710,24 @@ body {
   line-height: 1.2;
 }
 
+.time-cell.is-club-time,
+.mobile-time-pill.is-club-time {
+  background: linear-gradient(180deg, #dde9f8 0%, #c8dcf4 100%);
+  border-color: var(--navy-light);
+}
+
+.time-cell.is-club-time .period-label,
+.mobile-time-pill.is-club-time .period-label {
+  color: var(--navy-mid);
+}
+
+.lesson-card.is-club-slot.is-empty {
+  background: rgba(219, 234, 254, 0.45);
+  border-color: #7da6d9;
+  border-left-color: var(--navy-light);
+  color: var(--navy-mid);
+}
+
 /* Live Current Lesson Highlight (Glowing Gold Log Pose Border) */
 .lesson-card.is-current {
   background: linear-gradient(180deg, #fffdf2 0%, #fff6d1 100%);
@@ -1179,6 +1197,88 @@ body {
   background: #fff5f5;
 }
 
+.setting-card-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.setting-club-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.schedule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.schedule-field span {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schedule-field input,
+.schedule-field select,
+.club-duration-row input {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 2px solid var(--wood-light);
+  background: #fffdf7;
+  color: var(--ink);
+  outline: none;
+}
+
+.schedule-field input:focus,
+.schedule-field select:focus,
+.club-duration-row input:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.14);
+}
+
+.club-duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--wood-light);
+}
+
+.club-duration-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.club-duration-row input {
+  width: 96px;
+  flex-shrink: 0;
+}
+
 .setting-info {
   display: flex;
   flex-direction: column;
@@ -1528,4 +1628,858 @@ body.is-locked .app-shell {
   .swatch-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ==========================================================================
+   Theme Picker Grid (in Settings)
+   ========================================================================== */
+
+.theme-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--wood-light);
+  background: #fffdf7;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.theme-option:hover {
+  transform: translateY(-1px);
+  border-color: var(--navy);
+}
+
+.theme-option.selected {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 2.5px var(--gold);
+}
+
+.theme-swatch-preview {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+}
+
+.theme-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.theme-option-name {
+  font-size: 0.84rem;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-option-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   THEME 2: Dragon Ball Z (Super Saiyan / Capsule Corp)
+   ========================================================================== */
+
+[data-theme="dbz"] {
+  --parchment: #fff4d6;
+  --parchment-light: #fffaf0;
+  --parchment-dark: #fde3a7;
+  --parchment-edge: #f59e0b;
+  --navy: #1d3575;
+  --navy-mid: #2548a3;
+  --navy-light: #3b63c9;
+  --crimson: #ea580c;
+  --crimson-dark: #c2410c;
+  --gold: #facc15;
+  --gold-deep: #eab308;
+  --wood-dark: #1d3575;
+  --wood-mid: #f97316;
+  --wood-light: #fb923c;
+  --ink: #172038;
+  --ink-muted: #4b5563;
+  --font-display: 'Bangers', Impact, sans-serif;
+  --font-wanted: 'Bangers', Impact, sans-serif;
+}
+
+body[data-theme="dbz"] {
+  background-color: #fff3d1;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(250, 204, 21, 0.35) 0%, transparent 42%),
+    radial-gradient(circle at 86% 84%, rgba(249, 115, 22, 0.25) 0%, transparent 46%),
+    repeating-linear-gradient(
+      -25deg,
+      rgba(249, 115, 22, 0.04) 0px,
+      rgba(249, 115, 22, 0.04) 2px,
+      transparent 2px,
+      transparent 18px
+    ),
+    linear-gradient(135deg, #fff8e1 0%, #ffefc2 55%, #ffe0a3 100%);
+}
+
+[data-theme="dbz"] .grand-header {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 55%, #1d3575 100%);
+  border-color: #1d3575;
+  box-shadow: inset 0 0 0 2px #facc15, 0 12px 28px rgba(29, 53, 117, 0.28);
+}
+
+[data-theme="dbz"] .header-rope-trim {
+  background: repeating-linear-gradient(
+    -45deg,
+    #facc15 0px,
+    #facc15 10px,
+    #1d3575 10px,
+    #1d3575 20px
+  );
+}
+
+[data-theme="dbz"] .title-block h1 {
+  letter-spacing: 0.06em;
+}
+
+[data-theme="dbz"] .log-pose-banner {
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
+  border-color: #f97316;
+}
+
+[data-theme="dbz"] .timetable-frame {
+  background: #fffdf7;
+  border-color: #1d3575;
+}
+
+[data-theme="dbz"] .time-cell,
+[data-theme="dbz"] .mobile-time-pill {
+  background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%);
+  border-color: #f97316;
+}
+
+[data-theme="dbz"] .milestone-break-cell,
+[data-theme="dbz"] .mobile-milestone-card.is-break {
+  background: linear-gradient(135deg, #1d3575 0%, #2548a3 100%);
+  border-color: #facc15;
+}
+
+[data-theme="dbz"] .milestone-lunch-cell,
+[data-theme="dbz"] .mobile-milestone-card.is-lunch {
+  background: linear-gradient(90deg, #c2410c 0%, #f97316 50%, #c2410c 100%);
+  border-color: #facc15;
+}
+
+[data-theme="dbz"] .wanted-modal,
+[data-theme="dbz"] .settings-modal,
+[data-theme="dbz"] .confirm-modal,
+[data-theme="dbz"] .pin-card {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #1d3575;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #f97316, 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   THEME 3: GTA VI (Vice City Neon Sunset)
+   ========================================================================== */
+
+[data-theme="gtavi"] {
+  --parchment: #120b24;
+  --parchment-light: #1c1236;
+  --parchment-dark: #2a1b4e;
+  --parchment-edge: #ff2e97;
+  --navy: #ff2e97;
+  --navy-mid: #3a1c71;
+  --navy-light: #00f0ff;
+  --crimson: #ff2e97;
+  --crimson-dark: #c81d77;
+  --gold: #00f0ff;
+  --gold-deep: #00b8cc;
+  --wood-dark: #ff2e97;
+  --wood-mid: #ff9f1c;
+  --wood-light: #5c3a8c;
+  --ink: #f8f5ff;
+  --ink-muted: #c4b5e0;
+  --font-display: 'Orbitron', sans-serif;
+  --font-wanted: 'Orbitron', sans-serif;
+}
+
+body[data-theme="gtavi"] {
+  background-color: #100820;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 46, 151, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 50% 95%, rgba(255, 159, 28, 0.26) 0%, transparent 50%),
+    linear-gradient(160deg, #0d071b 0%, #1c1038 52%, #29123d 100%);
+  color: #f8f5ff;
+}
+
+[data-theme="gtavi"] .compass-watermark {
+  opacity: 0.08;
+}
+
+[data-theme="gtavi"] .grand-header {
+  background: linear-gradient(135deg, #2b1055 0%, #7a1c69 52%, #ff5e62 100%);
+  border-color: #00f0ff;
+  box-shadow: 0 0 24px rgba(255, 46, 151, 0.35), 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="gtavi"] .header-rope-trim {
+  background: linear-gradient(90deg, #00f0ff 0%, #ff2e97 50%, #ff9f1c 100%);
+}
+
+[data-theme="gtavi"] .logbook-eyebrow {
+  color: #00f0ff;
+}
+
+[data-theme="gtavi"] .title-block h1 {
+  font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+}
+
+[data-theme="gtavi"] .log-pose-banner {
+  background: linear-gradient(90deg, rgba(32, 18, 64, 0.94) 0%, rgba(56, 22, 86, 0.94) 100%);
+  border-color: #ff2e97;
+  box-shadow: 0 0 18px rgba(255, 46, 151, 0.22);
+}
+
+[data-theme="gtavi"] .live-headline,
+[data-theme="gtavi"] .uk-clock {
+  color: #fff;
+}
+
+[data-theme="gtavi"] .live-subline {
+  color: #d4c4f0;
+}
+
+[data-theme="gtavi"] .log-pose-countdown {
+  background: #0e071f;
+  border-color: #00f0ff;
+}
+
+[data-theme="gtavi"] .countdown-label {
+  color: #ff9f1c;
+}
+
+[data-theme="gtavi"] .day-tab {
+  background: #1e133b;
+  color: #e9dfff;
+  border-color: #5c3a8c;
+}
+
+[data-theme="gtavi"] .day-tab.active {
+  background: linear-gradient(135deg, #ff2e97 0%, #ff9f1c 100%);
+  color: #fff;
+  border-color: #00f0ff;
+}
+
+[data-theme="gtavi"] .timetable-frame {
+  background: rgba(20, 12, 42, 0.88);
+  border-color: #00f0ff;
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.16);
+}
+
+[data-theme="gtavi"] .timetable-grid thead th {
+  background: linear-gradient(180deg, #32185c 0%, #20103d 100%);
+  border-bottom-color: #ff2e97;
+}
+
+[data-theme="gtavi"] .time-cell,
+[data-theme="gtavi"] .mobile-time-pill {
+  background: linear-gradient(180deg, #27174a 0%, #1c1038 100%);
+  border-color: #5c3a8c;
+}
+
+[data-theme="gtavi"] .time-range {
+  color: #00f0ff;
+}
+
+[data-theme="gtavi"] .period-label {
+  color: #ff9f1c;
+}
+
+[data-theme="gtavi"] .lesson-card {
+  background: rgba(34, 21, 66, 0.92);
+  border-color: #4f317d;
+  color: #fff;
+}
+
+[data-theme="gtavi"] .lesson-card.is-empty {
+  background: rgba(34, 21, 66, 0.45);
+  color: #b5a3d6;
+}
+
+[data-theme="gtavi"] .lesson-card.is-current {
+  background: linear-gradient(180deg, #3c1c6e 0%, #28134d 100%);
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.35), 0 0 20px rgba(255, 46, 151, 0.5);
+}
+
+[data-theme="gtavi"] .lesson-subject {
+  color: #fff;
+}
+
+[data-theme="gtavi"] .meta-chip {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f3ecff;
+}
+
+[data-theme="gtavi"] .meta-chip.room-chip {
+  background: #ff2e97;
+  color: #fff;
+}
+
+[data-theme="gtavi"] .milestone-break-cell,
+[data-theme="gtavi"] .mobile-milestone-card.is-break {
+  background: linear-gradient(135deg, #007ea7 0%, #2b1055 100%);
+  border-color: #00f0ff;
+  color: #00f0ff;
+}
+
+[data-theme="gtavi"] .milestone-lunch-cell,
+[data-theme="gtavi"] .mobile-milestone-card.is-lunch {
+  background: linear-gradient(90deg, #c81d77 0%, #ff5e62 50%, #ff9f1c 100%);
+  border-color: #fff;
+}
+
+[data-theme="gtavi"] .legend-chip {
+  background: rgba(34, 21, 66, 0.9);
+  border-color: #5c3a8c;
+  color: #f8f5ff;
+}
+
+[data-theme="gtavi"] .footer-tip {
+  color: #d4c4f0;
+}
+
+[data-theme="gtavi"] .wanted-modal,
+[data-theme="gtavi"] .settings-modal,
+[data-theme="gtavi"] .confirm-modal,
+[data-theme="gtavi"] .pin-card {
+  background: linear-gradient(180deg, #1d1138 0%, #120926 100%);
+  border-color: #00f0ff;
+  color: #f8f5ff;
+  box-shadow: inset 0 0 0 2px rgba(255, 46, 151, 0.55), 0 24px 50px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="gtavi"] .wanted-title,
+[data-theme="gtavi"] .settings-header h2,
+[data-theme="gtavi"] .pin-title,
+[data-theme="gtavi"] .setting-info strong,
+[data-theme="gtavi"] .form-group label,
+[data-theme="gtavi"] .schedule-field span,
+[data-theme="gtavi"] .pin-remember {
+  color: #00f0ff;
+}
+
+[data-theme="gtavi"] .setting-card,
+[data-theme="gtavi"] .swatch-option,
+[data-theme="gtavi"] .theme-option,
+[data-theme="gtavi"] .pin-key {
+  background: #27174a;
+  border-color: #5c3a8c;
+  color: #f8f5ff;
+}
+
+[data-theme="gtavi"] .form-group input,
+[data-theme="gtavi"] .form-group textarea,
+[data-theme="gtavi"] .schedule-field input {
+  background: #120926;
+  border-color: #ff2e97;
+  color: #fff;
+}
+
+[data-theme="gtavi"] .btn-parchment {
+  background: #2f1c59;
+  color: #fff;
+  border-color: #00f0ff;
+}
+
+[data-theme="gtavi"] .btn-gold {
+  background: linear-gradient(180deg, #00f0ff 0%, #00b8cc 100%);
+  color: #0d071b;
+  border-color: #00f0ff;
+  box-shadow: 0 3px 0 #007ea7;
+}
+
+/* ==========================================================================
+   THEME 4: Cyberpunk (Night City 2077)
+   ========================================================================== */
+
+[data-theme="cyberpunk"] {
+  --parchment: #0a0b10;
+  --parchment-light: #13151f;
+  --parchment-dark: #1d2030;
+  --parchment-edge: #fcee0a;
+  --navy: #fcee0a;
+  --navy-mid: #161824;
+  --navy-light: #00f0ff;
+  --crimson: #ff0055;
+  --crimson-dark: #c40042;
+  --gold: #fcee0a;
+  --gold-deep: #d4c800;
+  --wood-dark: #fcee0a;
+  --wood-mid: #00f0ff;
+  --wood-light: #2d324d;
+  --ink: #eef2ff;
+  --ink-muted: #9ca3af;
+  --font-display: 'Orbitron', monospace;
+  --font-wanted: 'Orbitron', monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+}
+
+body[data-theme="cyberpunk"] {
+  background-color: #07080d;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 80% 10%, rgba(255, 0, 85, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 15% 85%, rgba(252, 238, 10, 0.12) 0%, transparent 40%);
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+  color: #eef2ff;
+}
+
+[data-theme="cyberpunk"] .compass-watermark {
+  opacity: 0.05;
+}
+
+[data-theme="cyberpunk"] .grand-header {
+  background: linear-gradient(135deg, #12141e 0%, #1c1f2e 100%);
+  border: 2px solid #fcee0a;
+  box-shadow: 0 0 22px rgba(252, 238, 10, 0.22);
+}
+
+[data-theme="cyberpunk"] .header-rope-trim {
+  background: repeating-linear-gradient(
+    -45deg,
+    #fcee0a 0px,
+    #fcee0a 10px,
+    #0a0b10 10px,
+    #0a0b10 20px
+  );
+}
+
+[data-theme="cyberpunk"] .logbook-eyebrow {
+  color: #00f0ff;
+}
+
+[data-theme="cyberpunk"] .title-block h1 {
+  color: #fcee0a;
+  font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+  font-weight: 800;
+  text-shadow: 0 0 12px rgba(252, 238, 10, 0.4);
+}
+
+[data-theme="cyberpunk"] .form-pill {
+  background: #ff0055;
+  border-color: #00f0ff;
+  border-radius: 3px;
+}
+
+[data-theme="cyberpunk"] .log-pose-banner {
+  background: #12141e;
+  border: 2px solid #00f0ff;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.16);
+}
+
+[data-theme="cyberpunk"] .live-headline {
+  color: #fcee0a;
+}
+
+[data-theme="cyberpunk"] .uk-clock {
+  color: #00f0ff;
+}
+
+[data-theme="cyberpunk"] .live-subline {
+  color: #cbd5e1;
+}
+
+[data-theme="cyberpunk"] .live-pill {
+  background: #00f0ff;
+  color: #07080d;
+}
+
+[data-theme="cyberpunk"] .live-pill.active-now {
+  background: #ff0055;
+  color: #fff;
+}
+
+[data-theme="cyberpunk"] .log-pose-countdown {
+  background: #07080d;
+  border: 2px solid #fcee0a;
+}
+
+[data-theme="cyberpunk"] .day-tab {
+  background: #13151f;
+  color: #00f0ff;
+  border-color: #2d324d;
+  border-radius: 4px;
+}
+
+[data-theme="cyberpunk"] .day-tab.active {
+  background: #fcee0a;
+  color: #07080d;
+  border-color: #ff0055;
+}
+
+[data-theme="cyberpunk"] .timetable-frame {
+  background: rgba(16, 18, 28, 0.94);
+  border: 2px solid #fcee0a;
+}
+
+[data-theme="cyberpunk"] .timetable-grid thead th {
+  background: #1c1f2e;
+  color: #fcee0a;
+  border-bottom: 3px solid #00f0ff;
+  border-radius: 3px;
+}
+
+[data-theme="cyberpunk"] .time-cell,
+[data-theme="cyberpunk"] .mobile-time-pill {
+  background: #181b28;
+  border-color: #00f0ff;
+  border-radius: 3px;
+}
+
+[data-theme="cyberpunk"] .time-range {
+  color: #fcee0a;
+}
+
+[data-theme="cyberpunk"] .period-label {
+  color: #00f0ff;
+}
+
+[data-theme="cyberpunk"] .lesson-card {
+  background: #161926;
+  border-color: #2f3550;
+  border-radius: 3px;
+  color: #eef2ff;
+}
+
+[data-theme="cyberpunk"] .lesson-card.is-empty {
+  background: rgba(22, 25, 38, 0.5);
+  color: #94a3b8;
+}
+
+[data-theme="cyberpunk"] .lesson-card.is-current {
+  background: #222638;
+  border-color: #fcee0a;
+  box-shadow: 0 0 0 2px #fcee0a, 0 0 20px rgba(0, 240, 255, 0.45);
+}
+
+[data-theme="cyberpunk"] .lesson-subject {
+  color: #fff;
+}
+
+[data-theme="cyberpunk"] .meta-chip {
+  background: #252a40;
+  color: #e2e8f0;
+  border-radius: 2px;
+}
+
+[data-theme="cyberpunk"] .meta-chip.room-chip {
+  background: #fcee0a;
+  color: #07080d;
+}
+
+[data-theme="cyberpunk"] .milestone-break-cell,
+[data-theme="cyberpunk"] .mobile-milestone-card.is-break {
+  background: #0d1b2a;
+  border: 2px solid #00f0ff;
+  color: #00f0ff;
+  border-radius: 3px;
+}
+
+[data-theme="cyberpunk"] .milestone-lunch-cell,
+[data-theme="cyberpunk"] .mobile-milestone-card.is-lunch {
+  background: linear-gradient(90deg, #990033 0%, #ff0055 50%, #990033 100%);
+  border: 2px solid #fcee0a;
+  border-radius: 3px;
+}
+
+[data-theme="cyberpunk"] .legend-chip {
+  background: #161926;
+  border-color: #2f3550;
+  color: #eef2ff;
+}
+
+[data-theme="cyberpunk"] .footer-tip {
+  color: #9ca3af;
+}
+
+[data-theme="cyberpunk"] .wanted-modal,
+[data-theme="cyberpunk"] .settings-modal,
+[data-theme="cyberpunk"] .confirm-modal,
+[data-theme="cyberpunk"] .pin-card {
+  background: #12141e;
+  border: 2.5px solid #fcee0a;
+  color: #eef2ff;
+  box-shadow: inset 0 0 0 2px #00f0ff, 0 24px 50px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="cyberpunk"] .wanted-title,
+[data-theme="cyberpunk"] .settings-header h2,
+[data-theme="cyberpunk"] .pin-title,
+[data-theme="cyberpunk"] .setting-info strong,
+[data-theme="cyberpunk"] .form-group label,
+[data-theme="cyberpunk"] .schedule-field span,
+[data-theme="cyberpunk"] .pin-remember {
+  color: #fcee0a;
+}
+
+[data-theme="cyberpunk"] .setting-card,
+[data-theme="cyberpunk"] .swatch-option,
+[data-theme="cyberpunk"] .theme-option,
+[data-theme="cyberpunk"] .pin-key {
+  background: #1b1f2e;
+  border-color: #00f0ff;
+  color: #eef2ff;
+}
+
+[data-theme="cyberpunk"] .form-group input,
+[data-theme="cyberpunk"] .form-group textarea,
+[data-theme="cyberpunk"] .schedule-field input {
+  background: #0a0b10;
+  border-color: #fcee0a;
+  color: #fff;
+}
+
+[data-theme="cyberpunk"] .btn-parchment {
+  background: #1d2030;
+  color: #00f0ff;
+  border-color: #00f0ff;
+}
+
+[data-theme="cyberpunk"] .btn-gold {
+  background: #fcee0a;
+  color: #07080d;
+  border-color: #00f0ff;
+  box-shadow: 0 3px 0 #b8ad00;
+}
+
+[data-theme="cyberpunk"] .btn-navy-solid {
+  background: #00f0ff;
+  color: #07080d;
+  border-color: #00f0ff;
+}
+
+/* ==========================================================================
+   THEME 5: Paper Craft (Handmade Sketchbook & Cut-Out Cardstock)
+   ========================================================================== */
+
+[data-theme="papercraft"] {
+  --parchment: #f5efe6;
+  --parchment-light: #fffdf9;
+  --parchment-dark: #eae0d0;
+  --parchment-edge: #c8b6a6;
+  --navy: #2d4059;
+  --navy-mid: #3e5879;
+  --navy-light: #5c7ea3;
+  --crimson: #e05a47;
+  --crimson-dark: #b94232;
+  --gold: #f4b942;
+  --gold-deep: #d99b26;
+  --wood-dark: #8d6e63;
+  --wood-mid: #bcaaa4;
+  --wood-light: #d7ccc8;
+  --ink: #2c2c2c;
+  --ink-muted: #6b625b;
+  --font-display: 'Fredoka', sans-serif;
+  --font-wanted: 'Fredoka', sans-serif;
+}
+
+body[data-theme="papercraft"] {
+  background-color: #f3ece1;
+  background-image:
+    radial-gradient(rgba(141, 110, 99, 0.14) 1px, transparent 1px),
+    linear-gradient(180deg, #f7f1e7 0%, #efe6d8 100%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+[data-theme="papercraft"] .compass-watermark {
+  opacity: 0.06;
+}
+
+[data-theme="papercraft"] .grand-header {
+  background: #3d5a80;
+  border: 3px dashed #f4b942;
+  box-shadow: 6px 6px 0 rgba(45, 64, 89, 0.22);
+}
+
+[data-theme="papercraft"] .header-rope-trim {
+  background: repeating-linear-gradient(
+    90deg,
+    #e05a47 0px,
+    #e05a47 16px,
+    #f4b942 16px,
+    #f4b942 32px,
+    #52b788 32px,
+    #52b788 48px
+  );
+}
+
+[data-theme="papercraft"] .log-pose-banner {
+  background: #fffdf9;
+  border: 2.5px dashed #8d6e63;
+  box-shadow: 5px 5px 0 rgba(141, 110, 99, 0.18);
+}
+
+[data-theme="papercraft"] .timetable-frame {
+  background: #faf6ef;
+  border: 3px dashed #a1887f;
+  box-shadow: 7px 7px 0 rgba(141, 110, 99, 0.16);
+}
+
+[data-theme="papercraft"] .lesson-card {
+  background: #fff;
+  border: 2px solid #d7ccc8;
+  border-left: 7px solid var(--badge-color, #3d5a80);
+  box-shadow: 3px 4px 0 rgba(45, 64, 89, 0.12);
+}
+
+[data-theme="papercraft"] .time-cell,
+[data-theme="papercraft"] .mobile-time-pill {
+  background: #f4e4cd;
+  border: 2px dashed #bcaaa4;
+}
+
+[data-theme="papercraft"] .milestone-break-cell,
+[data-theme="papercraft"] .mobile-milestone-card.is-break {
+  background: #52b788;
+  color: #fff;
+  border: 2px dashed #fff;
+  box-shadow: 3px 3px 0 rgba(45, 64, 89, 0.18);
+}
+
+[data-theme="papercraft"] .milestone-lunch-cell,
+[data-theme="papercraft"] .mobile-milestone-card.is-lunch {
+  background: #e05a47;
+  color: #fff;
+  border: 2px dashed #fff;
+  box-shadow: 3px 3px 0 rgba(45, 64, 89, 0.18);
+}
+
+[data-theme="papercraft"] .wanted-modal,
+[data-theme="papercraft"] .settings-modal,
+[data-theme="papercraft"] .confirm-modal,
+[data-theme="papercraft"] .pin-card {
+  background: #fffdf9;
+  border: 3px dashed #8d6e63;
+  box-shadow: 10px 10px 0 rgba(45, 64, 89, 0.25);
+}
+
+/* ==========================================================================
+   THEME 6: Studio Ghibli (Meadow, Forest & Cloud Sky)
+   ========================================================================== */
+
+[data-theme="ghibli"] {
+  --parchment: #eef5ec;
+  --parchment-light: #f9fcf8;
+  --parchment-dark: #dcead7;
+  --parchment-edge: #93b59b;
+  --navy: #2d5a4c;
+  --navy-mid: #3c7563;
+  --navy-light: #5c9ead;
+  --crimson: #d96b43;
+  --crimson-dark: #b5522f;
+  --gold: #e9c46a;
+  --gold-deep: #d4a644;
+  --wood-dark: #3d6b56;
+  --wood-mid: #6b9080;
+  --wood-light: #a4c3b2;
+  --ink: #233831;
+  --ink-muted: #526e64;
+  --font-display: 'Fredoka', Georgia, serif;
+  --font-wanted: 'Fredoka', Georgia, serif;
+}
+
+body[data-theme="ghibli"] {
+  background-color: #eaf4ec;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(164, 212, 232, 0.55) 0%, transparent 48%),
+    radial-gradient(circle at 88% 18%, rgba(255, 248, 225, 0.7) 0%, transparent 44%),
+    radial-gradient(circle at 50% 92%, rgba(132, 181, 145, 0.4) 0%, transparent 55%),
+    linear-gradient(180deg, #dff1f6 0%, #eef6ee 52%, #dcebd9 100%);
+}
+
+[data-theme="ghibli"] .compass-watermark {
+  opacity: 0.1;
+}
+
+[data-theme="ghibli"] .grand-header {
+  background: linear-gradient(135deg, #2d5a4c 0%, #3d7a68 55%, #5c9ead 100%);
+  border-color: #a4c3b2;
+  box-shadow: 0 10px 28px rgba(45, 90, 76, 0.24);
+}
+
+[data-theme="ghibli"] .header-rope-trim {
+  background: linear-gradient(90deg, #a4c3b2 0%, #e9c46a 50%, #d96b43 100%);
+}
+
+[data-theme="ghibli"] .log-pose-banner {
+  background: linear-gradient(90deg, #f9fcf8 0%, #edf6ee 100%);
+  border-color: #84a98c;
+}
+
+[data-theme="ghibli"] .timetable-frame {
+  background: rgba(252, 255, 251, 0.92);
+  border-color: #84a98c;
+  box-shadow: 0 12px 32px rgba(45, 90, 76, 0.14);
+}
+
+[data-theme="ghibli"] .time-cell,
+[data-theme="ghibli"] .mobile-time-pill {
+  background: linear-gradient(180deg, #e5f1e6 0%, #d4e7d6 100%);
+  border-color: #93b59b;
+}
+
+[data-theme="ghibli"] .lesson-card {
+  background: #ffffff;
+  border-color: #c5dcc9;
+}
+
+[data-theme="ghibli"] .milestone-break-cell,
+[data-theme="ghibli"] .mobile-milestone-card.is-break {
+  background: linear-gradient(135deg, #4b86b4 0%, #5c9ead 100%);
+  border-color: #e9c46a;
+  color: #fffdf5;
+}
+
+[data-theme="ghibli"] .milestone-lunch-cell,
+[data-theme="ghibli"] .mobile-milestone-card.is-lunch {
+  background: linear-gradient(90deg, #c95f3a 0%, #d96b43 50%, #e78f66 100%);
+  border-color: #f4e2b8;
+}
+
+[data-theme="ghibli"] .wanted-modal,
+[data-theme="ghibli"] .settings-modal,
+[data-theme="ghibli"] .confirm-modal,
+[data-theme="ghibli"] .pin-card {
+  background: linear-gradient(180deg, #f9fcf8 0%, #eaf3e9 100%);
+  border-color: #3d6b56;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #a4c3b2, 0 24px 50px rgba(35, 56, 49, 0.35);
 }

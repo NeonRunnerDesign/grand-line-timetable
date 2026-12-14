@@ -11,19 +11,219 @@
   const DEFAULT_PIN = '7184'; // 7IBA
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const BREAK_LETTERS = ['B', 'R', 'E', 'A', 'K'];
+  const MAX_LESSONS = 8;
 
-  const TIME_SLOTS = [
-    { id: 'reg',   start: '08:40', end: '08:55', label: 'Reg / Form', type: 'lesson' },
-    { id: 'p1',    start: '08:55', end: '09:50', label: 'Period 1',   type: 'lesson' },
-    { id: 'p2',    start: '09:50', end: '10:45', label: 'Period 2',   type: 'lesson' },
-    { id: 'break', start: '10:45', end: '11:05', label: 'Break',      type: 'break'  },
-    { id: 'p3',    start: '11:05', end: '12:00', label: 'Period 3',   type: 'lesson' },
-    { id: 'lunch', start: '12:00', end: '12:55', label: 'Lunch',      type: 'lunch'  },
-    { id: 'p4',    start: '12:55', end: '13:50', label: 'Period 4',   type: 'lesson' },
-    { id: 'p5',    start: '13:50', end: '14:45', label: 'Period 5',   type: 'lesson' },
-    { id: 'p6',    start: '14:45', end: '15:40', label: 'After School', type: 'lesson', afterSchool: true },
-    { id: 'pmreg', start: '15:40', end: '15:45', label: 'PM Reg',       type: 'lesson', afterSchool: true }
-  ];
+  const DEFAULT_SCHEDULE = {
+    dayStart: '08:40',
+    regMins: 15,
+    numLessons: 5,
+    lessonMins: 55,
+    numBreaks: 1,
+    breakMins: 20,
+    lunchMins: 55,
+    showBeforeClubs: false,
+    beforeClubMins: 45,
+    showAfterClubs: false,
+    afterClubMins: 55
+  };
+
+  function clampInt(val, min, max, fallback) {
+    const n = parseInt(val, 10);
+    if (Number.isNaN(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function sanitizeSchedule(raw) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    return {
+      dayStart: typeof s.dayStart === 'string' && /^\d{2}:\d{2}$/.test(s.dayStart) ? s.dayStart : DEFAULT_SCHEDULE.dayStart,
+      regMins: clampInt(s.regMins, 0, 60, DEFAULT_SCHEDULE.regMins),
+      numLessons: clampInt(s.numLessons, 1, MAX_LESSONS, DEFAULT_SCHEDULE.numLessons),
+      lessonMins: clampInt(s.lessonMins, 15, 120, DEFAULT_SCHEDULE.lessonMins),
+      numBreaks: clampInt(s.numBreaks, 0, 2, DEFAULT_SCHEDULE.numBreaks),
+      breakMins: clampInt(s.breakMins, 5, 60, DEFAULT_SCHEDULE.breakMins),
+      lunchMins: clampInt(s.lunchMins, 0, 120, DEFAULT_SCHEDULE.lunchMins),
+      showBeforeClubs: Boolean(s.showBeforeClubs),
+      beforeClubMins: clampInt(s.beforeClubMins, 15, 120, DEFAULT_SCHEDULE.beforeClubMins),
+      showAfterClubs: Boolean(s.showAfterClubs),
+      afterClubMins: clampInt(s.afterClubMins, 15, 120, DEFAULT_SCHEDULE.afterClubMins)
+    };
+  }
+
+  function hhmmToMinutes(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minutesToHHMM(totalMins) {
+    const safe = ((totalMins % 1440) + 1440) % 1440;
+    const h = Math.floor(safe / 60);
+    const m = safe % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function buildTimeSlots(schedule) {
+    const cfg = sanitizeSchedule(schedule);
+    const slots = [];
+    const dayStartMins = hhmmToMinutes(cfg.dayStart);
+
+    // Optional Before-School Clubs & Activities
+    if (cfg.showBeforeClubs) {
+      const beforeStart = Math.max(0, dayStartMins - cfg.beforeClubMins);
+      slots.push({
+        id: 'before_club',
+        start: minutesToHHMM(beforeStart),
+        end: minutesToHHMM(dayStartMins),
+        label: 'Before School',
+        type: 'lesson',
+        isClub: true
+      });
+    }
+
+    let cursor = dayStartMins;
+
+    // Registration / Form
+    if (cfg.regMins > 0) {
+      slots.push({
+        id: 'reg',
+        start: minutesToHHMM(cursor),
+        end: minutesToHHMM(cursor + cfg.regMins),
+        label: 'Reg / Form',
+        type: 'lesson'
+      });
+      cursor += cfg.regMins;
+    }
+
+    const n = cfg.numLessons;
+    const break1After =
+      cfg.numBreaks >= 1 && n >= 3
+        ? (n >= 5 ? 2 : 1)
+        : (cfg.numBreaks >= 1 && n === 2 && cfg.lunchMins === 0 ? 1 : null);
+
+    const lunchAfter =
+      cfg.lunchMins > 0 && n >= 2
+        ? (n === 5 ? 3 : Math.min(n - 1, Math.max((break1After || 0) + 1, Math.ceil(n / 2))))
+        : null;
+
+    let break2After =
+      cfg.numBreaks >= 2 && n >= 4
+        ? Math.min(n - 1, (lunchAfter || (break1After || 1) + 1) + 1)
+        : null;
+    if (break2After === lunchAfter || break2After === break1After) {
+      break2After = null;
+    }
+
+    for (let p = 1; p <= n; p++) {
+      slots.push({
+        id: `p${p}`,
+        start: minutesToHHMM(cursor),
+        end: minutesToHHMM(cursor + cfg.lessonMins),
+        label: `Period ${p}`,
+        type: 'lesson'
+      });
+      cursor += cfg.lessonMins;
+
+      if (p === break1After) {
+        slots.push({
+          id: 'break1',
+          start: minutesToHHMM(cursor),
+          end: minutesToHHMM(cursor + cfg.breakMins),
+          label: cfg.numBreaks > 1 ? 'Break 1' : 'Break',
+          type: 'break'
+        });
+        cursor += cfg.breakMins;
+      }
+
+      if (p === lunchAfter) {
+        slots.push({
+          id: 'lunch',
+          start: minutesToHHMM(cursor),
+          end: minutesToHHMM(cursor + cfg.lunchMins),
+          label: 'Lunch',
+          type: 'lunch'
+        });
+        cursor += cfg.lunchMins;
+      }
+
+      if (p === break2After) {
+        slots.push({
+          id: 'break2',
+          start: minutesToHHMM(cursor),
+          end: minutesToHHMM(cursor + cfg.breakMins),
+          label: 'Break 2',
+          type: 'break'
+        });
+        cursor += cfg.breakMins;
+      }
+    }
+
+    // Optional After-School Clubs & Activities
+    if (cfg.showAfterClubs) {
+      slots.push({
+        id: 'after_club',
+        start: minutesToHHMM(cursor),
+        end: minutesToHHMM(cursor + cfg.afterClubMins),
+        label: 'After School',
+        type: 'lesson',
+        isClub: true
+      });
+    }
+
+    return slots;
+  }
+
+  function getAllLessonSlotIds() {
+    const ids = ['before_club', 'reg'];
+    for (let p = 1; p <= MAX_LESSONS; p++) ids.push(`p${p}`);
+    ids.push('after_club');
+    return ids;
+  }
+
+  // Available Visual Themes
+  const THEMES = {
+    onepiece: {
+      name: 'One Piece',
+      sub: 'Grand Line Logbook',
+      eyebrow: 'GRAND LINE LOGBOOK • STRAW HAT EDITION',
+      themeColor: '#0b2545',
+      swatch: 'linear-gradient(135deg, #0b2545 42%, #ffb703 42%, #c1121f 100%)'
+    },
+    dbz: {
+      name: 'Dragon Ball Z',
+      sub: 'Super Saiyan Energy',
+      eyebrow: 'CAPSULE CORP • SUPER SAIYAN EDITION',
+      themeColor: '#ea580c',
+      swatch: 'linear-gradient(135deg, #f97316 45%, #1d3575 45%, #facc15 100%)'
+    },
+    gtavi: {
+      name: 'GTA VI',
+      sub: 'Vice City Neon',
+      eyebrow: 'VICE CITY • LEONIDA EDITION',
+      themeColor: '#120b24',
+      swatch: 'linear-gradient(135deg, #ff2e97 35%, #00f0ff 70%, #ff9f1c 100%)'
+    },
+    cyberpunk: {
+      name: 'Cyberpunk',
+      sub: 'Night City 2077',
+      eyebrow: 'NIGHT CITY HUD • CYBERNETICS EDITION',
+      themeColor: '#07080d',
+      swatch: 'linear-gradient(135deg, #0a0b10 42%, #fcee0a 42%, #00f0ff 100%)'
+    },
+    papercraft: {
+      name: 'Paper Craft',
+      sub: 'Handmade Collage',
+      eyebrow: 'HANDMADE NOTEBOOK • PAPER CRAFT EDITION',
+      themeColor: '#3d5a80',
+      swatch: 'linear-gradient(135deg, #f5efe6 38%, #e05a47 38%, #52b788 100%)'
+    },
+    ghibli: {
+      name: 'Studio Ghibli',
+      sub: 'Meadow & Sky',
+      eyebrow: 'FOREST & SKY • STUDIO GHIBLI EDITION',
+      themeColor: '#2d5a4c',
+      swatch: 'linear-gradient(135deg, #2d5a4c 40%, #5c9ead 75%, #e9c46a 100%)'
+    }
+  };
 
   // Straw Hat Crew Color Palette
   const CREW_COLORS = {
@@ -147,11 +347,24 @@
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsModalOverlay = document.getElementById('settingsModalOverlay');
   const closeSettingsModalBtn = document.getElementById('closeSettingsModal');
-  const toggleAfterSchool = document.getElementById('toggleAfterSchool');
+  const settingNumLessons = document.getElementById('settingNumLessons');
+  const settingLessonMins = document.getElementById('settingLessonMins');
+  const settingNumBreaks = document.getElementById('settingNumBreaks');
+  const settingBreakMins = document.getElementById('settingBreakMins');
+  const settingLunchMins = document.getElementById('settingLunchMins');
+  const toggleBeforeClubs = document.getElementById('toggleBeforeClubs');
+  const beforeClubDurationWrap = document.getElementById('beforeClubDurationWrap');
+  const settingBeforeClubMins = document.getElementById('settingBeforeClubMins');
+  const toggleAfterClubs = document.getElementById('toggleAfterClubs');
+  const afterClubDurationWrap = document.getElementById('afterClubDurationWrap');
+  const settingAfterClubMins = document.getElementById('settingAfterClubMins');
   const exportJsonBtn = document.getElementById('exportJsonBtn');
   const importJsonBtn = document.getElementById('importJsonBtn');
   const importFileInput = document.getElementById('importFileInput');
   const resetTimetableBtn = document.getElementById('resetTimetableBtn');
+  const themePickerGrid = document.getElementById('themePickerGrid');
+  const logbookEyebrow = document.querySelector('.logbook-eyebrow');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   const confirmModalOverlay = document.getElementById('confirmModalOverlay');
   const cancelResetBtn = document.getElementById('cancelResetBtn');
@@ -181,9 +394,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.lessons && typeof parsed.lessons === 'object') {
+          const schedule = parsed.schedule
+            ? sanitizeSchedule(parsed.schedule)
+            : sanitizeSchedule({ ...DEFAULT_SCHEDULE, showAfterClubs: Boolean(parsed.showAfterSchool) });
+          const theme = THEMES[parsed.theme] ? parsed.theme : 'onepiece';
           return {
             lessons: mergeWithDefaultStructure(parsed.lessons),
-            showAfterSchool: Boolean(parsed.showAfterSchool)
+            schedule,
+            theme
           };
         }
       }
@@ -191,21 +409,25 @@
       console.warn('Could not read saved timetable, loading defaults:', err);
     }
     return {
-      lessons: getDefaultLessons(),
-      showAfterSchool: false
+      lessons: mergeWithDefaultStructure(getDefaultLessons()),
+      schedule: { ...DEFAULT_SCHEDULE },
+      theme: 'onepiece'
     };
   }
 
   function mergeWithDefaultStructure(savedLessons) {
     const defaults = getDefaultLessons();
+    const slotIds = getAllLessonSlotIds();
     const merged = {};
     DAYS.forEach((day) => {
       merged[day] = {};
-      TIME_SLOTS.filter((s) => s.type === 'lesson').forEach((slot) => {
-        if (savedLessons[day] && Object.prototype.hasOwnProperty.call(savedLessons[day], slot.id)) {
-          merged[day][slot.id] = savedLessons[day][slot.id];
+      slotIds.forEach((slotId) => {
+        if (savedLessons[day] && Object.prototype.hasOwnProperty.call(savedLessons[day], slotId)) {
+          merged[day][slotId] = savedLessons[day][slotId];
+        } else if (slotId === 'after_club' && savedLessons[day]?.p6) {
+          merged[day][slotId] = savedLessons[day].p6;
         } else {
-          merged[day][slot.id] = defaults[day][slot.id];
+          merged[day][slotId] = defaults[day]?.[slotId] ?? null;
         }
       });
     });
@@ -275,7 +497,7 @@
   }
 
   function getVisibleSlots() {
-    return TIME_SLOTS.filter((slot) => !slot.afterSchool || state.showAfterSchool);
+    return buildTimeSlots(state.schedule);
   }
 
   function computeLiveStatus() {
@@ -352,7 +574,7 @@
     } else {
       // After school or weekend
       const nextSchoolDay = getNextSchoolDay(uk.weekday);
-      const firstSlot = TIME_SLOTS[0];
+      const firstSlot = getVisibleSlots()[0];
       liveStatusPill.textContent = isSchoolDay ? 'VOYAGE COMPLETE' : 'SHORE LEAVE';
       liveStatusPill.classList.remove('active-now');
       liveHeadline.textContent = isSchoolDay
@@ -432,6 +654,7 @@
     btn.draggable = true;
 
     if (isCurrent) btn.classList.add('is-current');
+    if (slot.isClub) btn.classList.add('is-club-slot');
     if (swapMode) btn.classList.add('swap-selectable');
     if (isSwapSelected) btn.classList.add('swap-selected');
 
@@ -439,7 +662,7 @@
       btn.classList.add('is-empty');
       btn.innerHTML = `
         ${isCurrent ? '<span class="live-now-tag">NOW</span>' : ''}
-        <span class="empty-slot-text">+ Add Lesson</span>
+        <span class="empty-slot-text">${slot.isClub ? '+ Add Club / Activity' : '+ Add Lesson'}</span>
       `;
     } else {
       const crew = CREW_COLORS[lesson.color] || CREW_COLORS.merry;
@@ -512,7 +735,7 @@
 
       // Time column
       const timeTd = document.createElement('td');
-      timeTd.className = 'time-cell';
+      timeTd.className = `time-cell ${slot.isClub ? 'is-club-time' : ''}`;
       timeTd.innerHTML = `
         <span class="time-range">${slot.start}–${slot.end}</span>
         <span class="period-label">${slot.label}</span>
@@ -520,7 +743,7 @@
       tr.appendChild(timeTd);
 
       if (slot.type === 'break') {
-        const isCurrentBreak = Boolean(live.activeDay && live.currentSlot?.id === 'break');
+        const isCurrentBreak = Boolean(live.activeDay && live.currentSlot?.id === slot.id);
         DAYS.forEach((day, idx) => {
           const td = document.createElement('td');
           td.className = 'milestone-break-cell';
@@ -565,7 +788,7 @@
 
     slots.forEach((slot) => {
       if (slot.type === 'break') {
-        const isCurrent = live.activeDay === selectedMobileDay && live.currentSlot?.id === 'break';
+        const isCurrent = live.activeDay === selectedMobileDay && live.currentSlot?.id === slot.id;
         const div = document.createElement('div');
         div.className = `mobile-milestone-card is-break ${isCurrent ? 'is-current-milestone' : ''}`;
         div.innerHTML = `
@@ -603,7 +826,7 @@
       row.className = 'mobile-slot-row';
 
       const timePill = document.createElement('div');
-      timePill.className = 'mobile-time-pill';
+      timePill.className = `mobile-time-pill ${slot.isClub ? 'is-club-time' : ''}`;
       timePill.innerHTML = `
         <span class="time-range">${slot.start}</span>
         <span class="time-range" style="opacity:0.75;">${slot.end}</span>
@@ -699,7 +922,7 @@
   }
 
   function openEditModal(day, slotId) {
-    const slot = TIME_SLOTS.find((s) => s.id === slotId);
+    const slot = getVisibleSlots().find((s) => s.id === slotId) || { start: '', end: '', label: slotId, isClub: false };
     const lesson = state.lessons[day]?.[slotId] || {
       subject: '',
       room: '',
@@ -713,6 +936,9 @@
     editSlotIdInput.value = slotId;
     editSlotMeta.textContent = `${day.toUpperCase()} • ${slot.start} – ${slot.end} • ${slot.label.toUpperCase()}`;
 
+    inputSubject.placeholder = slot.isClub
+      ? 'e.g., Football Club, Chess, Homework Club'
+      : 'e.g., Maths, Science, Free Slot';
     inputSubject.value = lesson.subject || '';
     inputRoom.value = lesson.room || '';
     inputClass.value = lesson.classCode || '';
@@ -770,8 +996,81 @@
      Settings, Export / Import JSON & Reset
      ------------------------------------------------------------------------ */
 
+  function applyTheme(themeId) {
+    const id = THEMES[themeId] ? themeId : 'onepiece';
+    const theme = THEMES[id];
+    document.documentElement.setAttribute('data-theme', id);
+    document.body.setAttribute('data-theme', id);
+    if (logbookEyebrow) logbookEyebrow.textContent = theme.eyebrow;
+    if (themeColorMeta) themeColorMeta.setAttribute('content', theme.themeColor);
+  }
+
+  function renderThemePicker() {
+    if (!themePickerGrid) return;
+    themePickerGrid.innerHTML = '';
+    Object.entries(THEMES).forEach(([id, info]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = state.theme === id;
+      btn.className = `theme-option ${isSelected ? 'selected' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(isSelected));
+      btn.innerHTML = `
+        <span class="theme-swatch-preview" style="background:${info.swatch};"></span>
+        <span class="theme-option-text">
+          <span class="theme-option-name">${info.name}</span>
+          <span class="theme-option-sub">${info.sub}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        state.theme = id;
+        applyTheme(id);
+        saveState();
+        renderThemePicker();
+        showToast(`${info.name} theme activated!`);
+      });
+      themePickerGrid.appendChild(btn);
+    });
+  }
+
+  function syncSettingsUI() {
+    renderThemePicker();
+    const cfg = state.schedule;
+    settingNumLessons.value = cfg.numLessons;
+    settingLessonMins.value = cfg.lessonMins;
+    settingNumBreaks.value = String(cfg.numBreaks);
+    settingBreakMins.value = cfg.breakMins;
+    settingLunchMins.value = cfg.lunchMins;
+    toggleBeforeClubs.checked = cfg.showBeforeClubs;
+    settingBeforeClubMins.value = cfg.beforeClubMins;
+    beforeClubDurationWrap.classList.toggle('hidden', !cfg.showBeforeClubs);
+    toggleAfterClubs.checked = cfg.showAfterClubs;
+    settingAfterClubMins.value = cfg.afterClubMins;
+    afterClubDurationWrap.classList.toggle('hidden', !cfg.showAfterClubs);
+  }
+
+  function applyScheduleFromSettings(message) {
+    state.schedule = sanitizeSchedule({
+      ...state.schedule,
+      numLessons: settingNumLessons.value,
+      lessonMins: settingLessonMins.value,
+      numBreaks: settingNumBreaks.value,
+      breakMins: settingBreakMins.value,
+      lunchMins: settingLunchMins.value,
+      showBeforeClubs: toggleBeforeClubs.checked,
+      beforeClubMins: settingBeforeClubMins.value,
+      showAfterClubs: toggleAfterClubs.checked,
+      afterClubMins: settingAfterClubMins.value
+    });
+    syncSettingsUI();
+    saveState();
+    renderAll();
+    updateLiveBanner();
+    if (message) showToast(message);
+  }
+
   function openSettingsModal() {
-    toggleAfterSchool.checked = state.showAfterSchool;
+    syncSettingsUI();
     settingsModalOverlay.classList.remove('hidden');
   }
 
@@ -782,9 +1081,10 @@
   function exportTimetableJson() {
     const payload = {
       app: "Finley's Grand Line Timetable (7IBA)",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
-      showAfterSchool: state.showAfterSchool,
+      theme: state.theme,
+      schedule: state.schedule,
       lessons: state.lessons
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -810,12 +1110,17 @@
         if (!parsed || !parsed.lessons || typeof parsed.lessons !== 'object') {
           throw new Error('Invalid timetable format');
         }
+        const schedule = parsed.schedule
+          ? sanitizeSchedule(parsed.schedule)
+          : sanitizeSchedule({ ...DEFAULT_SCHEDULE, showAfterClubs: Boolean(parsed.showAfterSchool) });
         state = {
           lessons: mergeWithDefaultStructure(parsed.lessons),
-          showAfterSchool: Boolean(parsed.showAfterSchool)
+          schedule,
+          theme: THEMES[parsed.theme] ? parsed.theme : (state.theme || 'onepiece')
         };
+        applyTheme(state.theme);
         saveState();
-        toggleAfterSchool.checked = state.showAfterSchool;
+        syncSettingsUI();
         renderAll();
         updateLiveBanner();
         closeSettingsModal();
@@ -831,10 +1136,13 @@
 
   function resetToOriginal() {
     state = {
-      lessons: getDefaultLessons(),
-      showAfterSchool: false
+      lessons: mergeWithDefaultStructure(getDefaultLessons()),
+      schedule: { ...DEFAULT_SCHEDULE },
+      theme: 'onepiece'
     };
+    applyTheme(state.theme);
     saveState();
+    syncSettingsUI();
     confirmModalOverlay.classList.add('hidden');
     closeSettingsModal();
     renderAll();
@@ -891,12 +1199,28 @@
       if (e.target === settingsModalOverlay) closeSettingsModal();
     });
 
-    toggleAfterSchool.addEventListener('change', () => {
-      state.showAfterSchool = toggleAfterSchool.checked;
-      saveState();
-      renderAll();
-      updateLiveBanner();
-      showToast(state.showAfterSchool ? 'After-school slots shown' : 'After-school slots hidden');
+    [
+      settingNumLessons,
+      settingLessonMins,
+      settingNumBreaks,
+      settingBreakMins,
+      settingLunchMins,
+      settingBeforeClubMins,
+      settingAfterClubMins
+    ].forEach((el) => {
+      el.addEventListener('change', () => applyScheduleFromSettings('Schedule updated!'));
+    });
+
+    toggleBeforeClubs.addEventListener('change', () => {
+      applyScheduleFromSettings(
+        toggleBeforeClubs.checked ? 'Before-school clubs enabled' : 'Before-school clubs hidden'
+      );
+    });
+
+    toggleAfterClubs.addEventListener('change', () => {
+      applyScheduleFromSettings(
+        toggleAfterClubs.checked ? 'After-school clubs enabled' : 'After-school clubs hidden'
+      );
     });
 
     exportJsonBtn.addEventListener('click', exportTimetableJson);
@@ -1051,6 +1375,7 @@
   }
 
   // Initialize App
+  applyTheme(state.theme);
   registerEvents();
   renderAll();
   updateLiveBanner();

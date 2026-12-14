@@ -1,4 +1,4 @@
-const CACHE_NAME = 'grand-line-timetable-v5';
+const CACHE_NAME = 'grand-line-timetable-v7';
 const ASSETS = [
   './',
   './index.html',
